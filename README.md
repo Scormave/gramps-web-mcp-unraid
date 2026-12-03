@@ -6,7 +6,7 @@ Unraid [Community Applications](https://forums.unraid.net/topic/38582-plug-in-co
 
 | Template | Image | Description |
 |----------|-------|-------------|
-| [gramps-web-mcp](templates/gramps-web-mcp.xml) | `ghcr.io/scormave/gramps-web-mcp:2.11.4` | MCP server for Gramps Web over HTTP |
+| [gramps-web-mcp](templates/gramps-web-mcp.xml) | `ghcr.io/scormave/gramps-web-mcp:2.11.5` | MCP server for Gramps Web over HTTP |
 
 ## Prerequisites
 
@@ -33,13 +33,15 @@ Version 2.11.0 adds experimental uploads of files attached in chat. Set Media Up
 
 Version 2.11.4 confirms chat attachment uploads in ChatGPT on the web. For ChatGPT, set Media Upload Hosts to `oaiusercontent.com,oaisdmntpr*.blob.core.windows.net`. A host entry may contain one `*` in its first label to match characters within that label; it cannot match a dot. Keep Media Resources enabled.
 
+Version 2.11.5 verifies `GRAMPS_TREE_ID` against Gramps Web before writes. Use the `database.id` shown under **Settings → System Information**; a mismatch makes the health check unhealthy. Invalid Read Only Mode values now stop startup instead of enabling writes. Concurrent record edits now report conflicts rather than overwriting newer changes.
+
 When upgrading from an older Unraid template, remove any saved `GRAMPS_MEDIA_ALLOWED_MIME_TYPES` variable. Version 2.1.0 ignores it and logs a startup warning while it is set.
 
 ## Manual test on Unraid
 
 1. Docker → Add Container → **Template URL**:
    `https://raw.githubusercontent.com/Scormave/gramps-web-mcp-unraid/main/templates/gramps-web-mcp.xml`
-2. Set `GRAMPS_API_URL`, `GRAMPS_TREE_ID`, and either `GRAMPS_USERNAME` plus `GRAMPS_PASSWORD` or `GRAMPS_REFRESH_TOKEN`
+2. Set `GRAMPS_API_URL`, `GRAMPS_TREE_ID` to the Gramps Web `database.id`, and either `GRAMPS_USERNAME` plus `GRAMPS_PASSWORD` or `GRAMPS_REFRESH_TOKEN`
 3. Apply and confirm the container stays running
 4. From another machine, connect an MCP client to `http://<unraid-host>:8080/mcp`
 
@@ -62,7 +64,7 @@ Official guides:
 - [ ] GitHub repository is public
 - [ ] `ca_profile.xml` has a non-empty `<Profile>` section
 - [ ] `TemplateURL` in each template points at the raw GitHub URL for that XML file on `main`
-- [ ] `ghcr.io/scormave/gramps-web-mcp:2.11.4` is public and pullable
+- [ ] `ghcr.io/scormave/gramps-web-mcp:2.11.5` is public and pullable
 - [ ] Clean install tested on Unraid with valid Gramps Web credentials
 - [ ] Validate and Scan pass in the submission portal
 
