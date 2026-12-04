@@ -6,7 +6,7 @@ Unraid [Community Applications](https://forums.unraid.net/topic/38582-plug-in-co
 
 | Template | Image | Description |
 |----------|-------|-------------|
-| [gramps-web-mcp](templates/gramps-web-mcp.xml) | `ghcr.io/scormave/gramps-web-mcp:2.11.5` | MCP server for Gramps Web over HTTP |
+| [gramps-web-mcp](templates/gramps-web-mcp.xml) | `ghcr.io/scormave/gramps-web-mcp:2.11.6` | MCP server for Gramps Web over HTTP |
 
 ## Prerequisites
 
@@ -25,7 +25,7 @@ Version 2.5.2 rejects HTTP/SSE requests carrying an unlisted browser `Origin`. F
 
 Version 2.6.0 uses a smaller container image without a shell or curl. The image has its own health check; if you configured an external curl-based health check, replace it with `dotnet /app/GrampsWeb.Mcp.dll --health-check`.
 
-Version 2.7.0 adds `undo_change` and optional confirmation dialogs for `delete_object` and `undo_change`; since 2.9.0, dialogs also cover `merge_objects`. The template defaults to `GRAMPS_CONFIRMATION=when-supported`. To enable dialogs over Streamable HTTP, set the advanced MCP Stateless field to `false` and use a client that supports MCP elicitation. Setting Confirmation to `required` refuses these operations when a dialog is unavailable; with the default stateless HTTP mode, they will always be refused.
+Version 2.7.0 adds `undo_change` and optional confirmation dialogs for `delete_object` and `undo_change`; since 2.9.0, dialogs also cover `merge_objects`. The template defaults to `GRAMPS_CONFIRMATION=when-supported`. To enable dialogs over Streamable HTTP, set the advanced MCP Stateless field to `false` and use a client that supports MCP elicitation. Setting Confirmation to `required` refuses these operations when a dialog is unavailable. With the default stateless HTTP mode, `when-supported` proceeds using the client's permission prompt and confirmation in chat; `required` refuses the operation.
 
 Version 2.8.1 defaults new families to an Unknown relationship type unless `relationshipType` is supplied. MCP clients creating a family with a documented marriage should pass `relationshipType: "Married"` explicitly.
 
@@ -34,6 +34,8 @@ Version 2.11.0 adds experimental uploads of files attached in chat. Set Media Up
 Version 2.11.4 confirms chat attachment uploads in ChatGPT on the web. For ChatGPT, set Media Upload Hosts to `oaiusercontent.com,oaisdmntpr*.blob.core.windows.net`. A host entry may contain one `*` in its first label to match characters within that label; it cannot match a dot. Keep Media Resources enabled.
 
 Version 2.11.5 verifies `GRAMPS_TREE_ID` against Gramps Web before writes. Use the `database.id` shown under **Settings → System Information**; a mismatch makes the health check unhealthy. Invalid Read Only Mode values now stop startup instead of enabling writes. Concurrent record edits now report conflicts rather than overwriting newer changes.
+
+Version 2.11.6 fixes confirmation behavior for clients that advertise elicitation over stateless HTTP and enables stateful HTTP sessions with `MCP_API_KEY`. It also updates ImageSharp to 4.1.4 to address security issues in media thumbnail decoding.
 
 When upgrading from an older Unraid template, remove any saved `GRAMPS_MEDIA_ALLOWED_MIME_TYPES` variable. Version 2.1.0 ignores it and logs a startup warning while it is set.
 
@@ -64,7 +66,7 @@ Official guides:
 - [ ] GitHub repository is public
 - [ ] `ca_profile.xml` has a non-empty `<Profile>` section
 - [ ] `TemplateURL` in each template points at the raw GitHub URL for that XML file on `main`
-- [ ] `ghcr.io/scormave/gramps-web-mcp:2.11.5` is public and pullable
+- [ ] `ghcr.io/scormave/gramps-web-mcp:2.11.6` is public and pullable
 - [ ] Clean install tested on Unraid with valid Gramps Web credentials
 - [ ] Validate and Scan pass in the submission portal
 

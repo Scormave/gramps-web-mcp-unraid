@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>gramps-web-mcp</Name>
-  <Repository>ghcr.io/scormave/gramps-web-mcp:2.11.5</Repository>
+  <Repository>ghcr.io/scormave/gramps-web-mcp:2.11.6</Repository>
   <Registry>https://ghcr.io</Registry>
   <Network>bridge</Network>
   <MyIP/>
@@ -27,6 +27,12 @@
   <ReadMe>https://github.com/Scormave/gramps-web-mcp/blob/main/README.md</ReadMe>
   <Requires>Internet access to pull the container image and reach your Gramps Web API URL.</Requires>
   <Changes>
+    ### 2026-12-04 (2.11.6)
+    - Pin container image to 2.11.6
+    - Let delete_object, merge_objects and undo_change proceed with GRAMPS_CONFIRMATION=when-supported over stateless HTTP, even when clients advertise elicitation; required still refuses without a dialog.
+    - Fix stateful HTTP sessions with MCP_API_KEY so confirmation dialogs work when MCP_STATELESS=false.
+    - Upgrade ImageSharp to 4.1.4 to fix five security advisories affecting media thumbnail decoding; harden release workflows and bundle dependencies.
+
     ### 2026-12-03 (2.11.5)
     - Pin container image to 2.11.5
     - Verify GRAMPS_TREE_ID against Gramps Web database.id before writes and in health checks; reject invalid GRAMPS_READ_ONLY values instead of silently enabling writes.
@@ -216,7 +222,7 @@
   <Config Name="Gramps Refresh Token" Target="GRAMPS_REFRESH_TOKEN" Default="" Mode="" Description="Alternative to username and password, including when local password authentication is disabled. Takes precedence if both methods are set." Type="Variable" Display="always" Required="false" Mask="true"/>
   <Config Name="Gramps Tree ID" Target="GRAMPS_TREE_ID" Default="" Mode="" Description="Gramps Web database.id, shown under Settings → System Information. Writes require this ID to match the server; a mismatch makes the health check unhealthy." Type="Variable" Display="always" Required="true" Mask="false"/>
   <Config Name="Read Only Mode" Target="GRAMPS_READ_ONLY" Default="false" Mode="" Description="Set to true to publish only read tools and block direct create, update, and delete calls. Use true or false; invalid values stop the server at startup." Type="Variable" Display="always" Required="false" Mask="false">false</Config>
-  <Config Name="Confirmation" Target="GRAMPS_CONFIRMATION" Default="when-supported" Mode="" Description="For delete_object, merge_objects and undo_change: when-supported asks capable clients; required refuses calls without a confirmation dialog; off skips it. HTTP dialogs also need MCP Stateless=false." Type="Variable" Display="advanced" Required="false" Mask="false">when-supported</Config>
+  <Config Name="Confirmation" Target="GRAMPS_CONFIRMATION" Default="when-supported" Mode="" Description="For delete_object, merge_objects and undo_change: when-supported asks when a dialog is available, otherwise uses client permission prompts; required refuses without a dialog; off skips it. HTTP dialogs need MCP Stateless=false." Type="Variable" Display="advanced" Required="false" Mask="false">when-supported</Config>
   <Config Name="Require User Interaction" Target="GRAMPS_REQUIRE_USER_INTERACTION" Default="true" Mode="" Description="Set false to omit anthropic/requiresUserInteraction metadata from delete_object, merge_objects and undo_change; client permission settings then decide. Does not disable server confirmation dialogs." Type="Variable" Display="advanced" Required="false" Mask="false">true</Config>
   <Config Name="MCP API Key" Target="MCP_API_KEY" Default="" Mode="" Description="Optional HTTP/SSE API key (Bearer or X-Api-Key), at least 16 characters. Comma-separated keys allow rotation. Recommended when the MCP port is reachable from other machines." Type="Variable" Display="advanced" Required="false" Mask="true"/>
   <Config Name="MCP Allowed Origins" Target="MCP_ALLOWED_ORIGINS" Default="" Mode="" Description="Comma-separated trusted browser origins for HTTP/SSE, such as https://app.example.com (no path). Blank rejects requests with an Origin header; non-browser clients need no setting." Type="Variable" Display="advanced" Required="false" Mask="false"/>
