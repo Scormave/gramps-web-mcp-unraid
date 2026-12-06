@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>gramps-web-mcp</Name>
-  <Repository>ghcr.io/scormave/gramps-web-mcp:2.11.6</Repository>
+  <Repository>ghcr.io/scormave/gramps-web-mcp:2.12.0</Repository>
   <Registry>https://ghcr.io</Registry>
   <Network>bridge</Network>
   <MyIP/>
@@ -27,6 +27,12 @@
   <ReadMe>https://github.com/Scormave/gramps-web-mcp/blob/main/README.md</ReadMe>
   <Requires>Internet access to pull the container image and reach your Gramps Web API URL.</Requires>
   <Changes>
+    ### 2026-12-05 (2.12.0)
+    - Pin container image to 2.12.0
+    - Add citations and notes to person and family eventRefs in create/update tools and create_records; show them on event links and preserve, add or remove them according to linkMode.
+    - Show people with empty names by Gramps ID in family, search, participant and timeline results instead of omitting or misidentifying them.
+    - Report specific validation errors for malformed list entries and JSON text, including the argument and create_records record path.
+
     ### 2026-12-04 (2.11.6)
     - Pin container image to 2.11.6
     - Let delete_object, merge_objects and undo_change proceed with GRAMPS_CONFIRMATION=when-supported over stateless HTTP, even when clients advertise elicitation; required still refuses without a dialog.

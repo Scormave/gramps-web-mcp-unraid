@@ -6,7 +6,7 @@ Unraid [Community Applications](https://forums.unraid.net/topic/38582-plug-in-co
 
 | Template | Image | Description |
 |----------|-------|-------------|
-| [gramps-web-mcp](templates/gramps-web-mcp.xml) | `ghcr.io/scormave/gramps-web-mcp:2.11.6` | MCP server for Gramps Web over HTTP |
+| [gramps-web-mcp](templates/gramps-web-mcp.xml) | `ghcr.io/scormave/gramps-web-mcp:2.12.0` | MCP server for Gramps Web over HTTP |
 
 ## Prerequisites
 
@@ -37,6 +37,8 @@ Version 2.11.5 verifies `GRAMPS_TREE_ID` against Gramps Web before writes. Use t
 
 Version 2.11.6 fixes confirmation behavior for clients that advertise elicitation over stateless HTTP and enables stateful HTTP sessions with `MCP_API_KEY`. It also updates ImageSharp to 4.1.4 to address security issues in media thumbnail decoding.
 
+Version 2.12.0 adds citations and notes to person and family event links through `eventRefs`, including in `create_records`. These describe a particular person's or family's participation in an event, while citations on the event itself apply to everyone sharing it. In `replace` mode, pass an empty list to remove the corresponding link citations or notes.
+
 When upgrading from an older Unraid template, remove any saved `GRAMPS_MEDIA_ALLOWED_MIME_TYPES` variable. Version 2.1.0 ignores it and logs a startup warning while it is set.
 
 ## Manual test on Unraid
@@ -66,7 +68,7 @@ Official guides:
 - [ ] GitHub repository is public
 - [ ] `ca_profile.xml` has a non-empty `<Profile>` section
 - [ ] `TemplateURL` in each template points at the raw GitHub URL for that XML file on `main`
-- [ ] `ghcr.io/scormave/gramps-web-mcp:2.11.6` is public and pullable
+- [ ] `ghcr.io/scormave/gramps-web-mcp:2.12.0` is public and pullable
 - [ ] Clean install tested on Unraid with valid Gramps Web credentials
 - [ ] Validate and Scan pass in the submission portal
 
