@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>gramps-web-mcp</Name>
-  <Repository>ghcr.io/scormave/gramps-web-mcp:2.12.0</Repository>
+  <Repository>ghcr.io/scormave/gramps-web-mcp:2.12.1</Repository>
   <Registry>https://ghcr.io</Registry>
   <Network>bridge</Network>
   <MyIP/>
@@ -27,6 +27,10 @@
   <ReadMe>https://github.com/Scormave/gramps-web-mcp/blob/main/README.md</ReadMe>
   <Requires>Internet access to pull the container image and reach your Gramps Web API URL.</Requires>
   <Changes>
+    ### 2026-12-10 (2.12.1)
+    - Pin container image to 2.12.1
+    - Fix HTTP 412 on updates to large records behind proxies or CDNs that request gzip-compressed responses from Gramps Web API 3.26; strip the content-coding suffix from the ETag used for If-Match.
+
     ### 2026-12-05 (2.12.0)
     - Pin container image to 2.12.0
     - Add citations and notes to person and family eventRefs in create/update tools and create_records; show them on event links and preserve, add or remove them according to linkMode.
