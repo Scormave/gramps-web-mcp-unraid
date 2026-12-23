@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>gramps-web-mcp</Name>
-  <Repository>ghcr.io/scormave/gramps-web-mcp:2.12.1</Repository>
+  <Repository>ghcr.io/scormave/gramps-web-mcp:3.0.0</Repository>
   <Registry>https://ghcr.io</Registry>
   <Network>bridge</Network>
   <MyIP/>
@@ -14,11 +14,13 @@
     Companion service for [Gramps Web](https://www.grampsweb.org/). Exposes the [Model Context Protocol](https://modelcontextprotocol.io/) over Streamable HTTP so MCP clients (Cursor, Claude Desktop, Open WebUI, and others) can search, read, and optionally modify your genealogy data.
 
     **Prerequisites**
-    - A running Gramps Web instance with API access
+    - Gramps Web 26.10.0 or newer (API 3.23+) with API access
     - Gramps Web database ID (Settings → System Information) and either an API username/password or a refresh token
 
     **Usage**
     - After install, point MCP clients at `http://[host]:[PORT:8080]/mcp`
+    - Upgrading from 1.x? Start with the [2.0 migration guide](https://github.com/Scormave/gramps-web-mcp/blob/v2.0.0/GrampsWeb.Mcp/docs/MIGRATING_TO_2.md), then follow the 3.0 guide below.
+    - Upgrading from 2.x? Review the [3.0 migration guide](https://github.com/Scormave/gramps-web-mcp/blob/v3.0.0/GrampsWeb.Mcp/docs/MIGRATING_TO_3.md) and reconnect clients to refresh their tools.
   </Description>
   <Category>AI Productivity</Category>
   <Icon>https://raw.githubusercontent.com/Scormave/gramps-web-mcp-unraid/main/icon.svg</Icon>
@@ -27,6 +29,14 @@
   <ReadMe>https://github.com/Scormave/gramps-web-mcp/blob/main/README.md</ReadMe>
   <Requires>Internet access to pull the container image and reach your Gramps Web API URL.</Requires>
   <Changes>
+    ### 2026-12-22 (3.0.0)
+    - Pin container image to 3.0.0; require Gramps Web 26.10.0 or newer (API 3.23+). Older servers fail the health check and tool calls.
+    - Rename and consolidate record tools: use get_records, list_records, delete_records, merge_records, get_media_image and upload_media; create_records replaces individual create tools. Consult the 2.x-to-3.0 migration guide for arguments and saved calls.
+    - Default update_* linkMode to add instead of replace; use linkMode: replace to replace or clear link lists. list_records uses GOQL query instead of gql, and record-targeting arguments have new names.
+    - Add change cards for create_records, delete_records, merge_records and undo_change in compatible clients; changes wait for user approval. Set GRAMPS_CONFIRMATION=off for unattended runs.
+    - Add tag creation in create_records, orphaned-record hints after deletes, and citations and notes on media links; validate linked records and list fields before writes.
+    - Rebuild the Docker image with a libc6 version that fixes CVE-2026-136270.
+
     ### 2026-12-10 (2.12.1)
     - Pin container image to 2.12.1
     - Fix HTTP 412 on updates to large records behind proxies or CDNs that request gzip-compressed responses from Gramps Web API 3.26; strip the content-coding suffix from the ETag used for If-Match.
@@ -226,26 +236,26 @@
     - Initial Community Applications template
   </Changes>
   <PostArgs>--restart=unless-stopped</PostArgs>
-  <Config Name="Gramps API URL" Target="GRAMPS_API_URL" Default="" Mode="" Description="Base URL of your Gramps Web instance (no trailing slash)." Type="Variable" Display="always" Required="true" Mask="false">https://gramps.example.com</Config>
+  <Config Name="Gramps API URL" Target="GRAMPS_API_URL" Default="" Mode="" Description="Base URL of Gramps Web 26.10.0 or newer, starting with http:// or https:// (no trailing slash)." Type="Variable" Display="always" Required="true" Mask="false">https://gramps.example.com</Config>
   <Config Name="Gramps Username" Target="GRAMPS_USERNAME" Default="" Mode="" Description="Gramps Web API username; use with Gramps Password, or leave blank when using a refresh token." Type="Variable" Display="always" Required="false" Mask="false"/>
   <Config Name="Gramps Password" Target="GRAMPS_PASSWORD" Default="" Mode="" Description="Gramps Web API password; use with Gramps Username, or leave blank when using a refresh token." Type="Variable" Display="always" Required="false" Mask="true"/>
   <Config Name="Gramps Refresh Token" Target="GRAMPS_REFRESH_TOKEN" Default="" Mode="" Description="Alternative to username and password, including when local password authentication is disabled. Takes precedence if both methods are set." Type="Variable" Display="always" Required="false" Mask="true"/>
   <Config Name="Gramps Tree ID" Target="GRAMPS_TREE_ID" Default="" Mode="" Description="Gramps Web database.id, shown under Settings → System Information. Writes require this ID to match the server; a mismatch makes the health check unhealthy." Type="Variable" Display="always" Required="true" Mask="false"/>
   <Config Name="Read Only Mode" Target="GRAMPS_READ_ONLY" Default="false" Mode="" Description="Set to true to publish only read tools and block direct create, update, and delete calls. Use true or false; invalid values stop the server at startup." Type="Variable" Display="always" Required="false" Mask="false">false</Config>
-  <Config Name="Confirmation" Target="GRAMPS_CONFIRMATION" Default="when-supported" Mode="" Description="For delete_object, merge_objects and undo_change: when-supported asks when a dialog is available, otherwise uses client permission prompts; required refuses without a dialog; off skips it. HTTP dialogs need MCP Stateless=false." Type="Variable" Display="advanced" Required="false" Mask="false">when-supported</Config>
-  <Config Name="Require User Interaction" Target="GRAMPS_REQUIRE_USER_INTERACTION" Default="true" Mode="" Description="Set false to omit anthropic/requiresUserInteraction metadata from delete_object, merge_objects and undo_change; client permission settings then decide. Does not disable server confirmation dialogs." Type="Variable" Display="advanced" Required="false" Mask="false">true</Config>
+  <Config Name="Confirmation" Target="GRAMPS_CONFIRMATION" Default="when-supported" Mode="" Description="For create_records, delete_records, merge_records and undo_change: when-supported shows change cards in compatible clients or asks via elicitation; required refuses deletes, merges and undos without either; off skips cards and dialogs for unattended runs. HTTP elicitation needs MCP Stateless=false." Type="Variable" Display="advanced" Required="false" Mask="false">when-supported</Config>
+  <Config Name="Require User Interaction" Target="GRAMPS_REQUIRE_USER_INTERACTION" Default="true" Mode="" Description="Set false to omit anthropic/requiresUserInteraction metadata from delete_records, merge_records and undo_change; client permission settings then decide. Clients showing change cards confirm there instead." Type="Variable" Display="advanced" Required="false" Mask="false">true</Config>
   <Config Name="MCP API Key" Target="MCP_API_KEY" Default="" Mode="" Description="Optional HTTP/SSE API key (Bearer or X-Api-Key), at least 16 characters. Comma-separated keys allow rotation. Recommended when the MCP port is reachable from other machines." Type="Variable" Display="advanced" Required="false" Mask="true"/>
   <Config Name="MCP Allowed Origins" Target="MCP_ALLOWED_ORIGINS" Default="" Mode="" Description="Comma-separated trusted browser origins for HTTP/SSE, such as https://app.example.com (no path). Blank rejects requests with an Origin header; non-browser clients need no setting." Type="Variable" Display="advanced" Required="false" Mask="false"/>
   <Config Name="MCP Stateless" Target="MCP_STATELESS" Default="true" Mode="" Description="Streamable HTTP defaults to stateless. Set false to allow confirmation dialogs in clients that support MCP elicitation; sessions then stay open." Type="Variable" Display="advanced" Required="false" Mask="false">true</Config>
   <Config Name="Mutation Serialize" Target="GRAMPS_MUTATION_SERIALIZE" Default="true" Mode="" Description="Serialize create, update, and delete HTTP calls in-process to reduce SQLite lock errors." Type="Variable" Display="advanced" Required="false" Mask="false">true</Config>
   <Config Name="Mutation Min Interval MS" Target="GRAMPS_MUTATION_MIN_INTERVAL_MS" Default="0" Mode="" Description="Optional minimum milliseconds between mutation HTTP calls (0 disables pacing)." Type="Variable" Display="advanced" Required="false" Mask="false">0</Config>
-  <Config Name="Enable Media Resources" Target="GRAMPS_MEDIA_RESOURCES_ENABLED" Default="false" Mode="" Description="Enable read_media, binary media resources, and uploads via create_media or update_media filePath." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+  <Config Name="Enable Media Resources" Target="GRAMPS_MEDIA_RESOURCES_ENABLED" Default="false" Mode="" Description="Enable get_media_image, binary media resources, and uploads via upload_media or update_media filePath." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
   <Config Name="Media Max Bytes" Target="GRAMPS_MEDIA_MAX_BYTES" Default="5242880" Mode="" Description="Maximum bytes returned by a media file or rendered preview; thumbnail generation can read originals up to 50 MiB or this limit if higher." Type="Variable" Display="advanced" Required="false" Mask="false">5242880</Config>
   <Config Name="Allow Private Media" Target="GRAMPS_MEDIA_ALLOW_PRIVATE" Default="false" Mode="" Description="Allow media bytes for Gramps records marked private." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
   <Config Name="Media Upload Folder" Target="/uploads" Default="" Mode="ro" Description="Optional host folder containing files to upload. Also enable Media Resources and set Media Upload Directories to /uploads." Type="Path" Display="advanced" Required="false" Mask="false"/>
   <Config Name="Media Upload Directories" Target="GRAMPS_MEDIA_UPLOAD_DIRS" Default="" Mode="" Description="Absolute container folders allowed for media uploads, separated by colons; use /uploads with the Media Upload Folder mapping. Uploads also require Enable Media Resources=true." Type="Variable" Display="advanced" Required="false" Mask="false"/>
   <Config Name="Media Upload Hosts" Target="GRAMPS_MEDIA_UPLOAD_HOSTS" Default="" Mode="" Description="Chat attachment uploads: comma-separated trusted hosts, without scheme, port or path. One * may match characters within the first host label; for ChatGPT use oaiusercontent.com,oaisdmntpr*.blob.core.windows.net. HTTPS and Enable Media Resources are required. Blank disables this source." Type="Variable" Display="advanced" Required="false" Mask="false"/>
-  <Config Name="Media Upload Max Bytes" Target="GRAMPS_MEDIA_UPLOAD_MAX_BYTES" Default="52428800" Mode="" Description="Maximum size in bytes for a file uploaded by create_media or update_media (default 50 MiB)." Type="Variable" Display="advanced" Required="false" Mask="false">52428800</Config>
+  <Config Name="Media Upload Max Bytes" Target="GRAMPS_MEDIA_UPLOAD_MAX_BYTES" Default="52428800" Mode="" Description="Maximum size in bytes for a file uploaded by upload_media or update_media (default 50 MiB)." Type="Variable" Display="advanced" Required="false" Mask="false">52428800</Config>
   <Config Name="Gramps Log Level" Target="GRAMPS_LOG_LEVEL" Default="Information" Mode="" Description="Server log level: Trace, Debug, Information, Warning, Error, Critical, or None. Debug and Trace log genealogy data from API bodies." Type="Variable" Display="advanced" Required="false" Mask="false">Information</Config>
   <Config Name="MCP HTTP Port" Target="8080" Default="8080" Mode="tcp" Description="Host port mapped to container port 8080 (MCP endpoint at /mcp)." Type="Port" Display="always" Required="true" Mask="false">8080</Config>
 </Container>

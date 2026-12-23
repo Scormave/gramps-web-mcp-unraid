@@ -6,12 +6,18 @@ Unraid [Community Applications](https://forums.unraid.net/topic/38582-plug-in-co
 
 | Template | Image | Description |
 |----------|-------|-------------|
-| [gramps-web-mcp](templates/gramps-web-mcp.xml) | `ghcr.io/scormave/gramps-web-mcp:2.12.1` | MCP server for Gramps Web over HTTP |
+| [gramps-web-mcp](templates/gramps-web-mcp.xml) | `ghcr.io/scormave/gramps-web-mcp:3.0.0` | MCP server for Gramps Web over HTTP |
 
 ## Prerequisites
 
-- A running [Gramps Web](https://www.grampsweb.org/) instance with API credentials
+- [Gramps Web](https://www.grampsweb.org/) 26.10.0 or newer (API 3.23+) with API credentials
 - The `ghcr.io/scormave/gramps-web-mcp` package must be **public** on GitHub Container Registry so Unraid can pull it without authentication
+
+## Upgrading to 3.0
+
+Version 3.0.0 requires Gramps Web 26.10.0 or newer. Older versions make the health check unhealthy and all tool calls fail. Review the [2.x to 3.0 migration guide](https://github.com/Scormave/gramps-web-mcp/blob/v3.0.0/GrampsWeb.Mcp/docs/MIGRATING_TO_3.md), then reconnect MCP clients so they refresh the tool list. Update saved prompts, scripts and per-tool permissions for renamed tools and arguments: `get_records`, `list_records`, `delete_records`, `merge_records`, `get_media_image` and `upload_media` replace their 2.x counterparts, and `create_records` replaces the individual create tools. `list_records` uses GOQL `query` instead of `gql`.
+
+The default `linkMode` for `update_*` is now `add`. Saved calls that replace or clear links must pass `linkMode: "replace"`. In clients that show MCP Apps change cards, `create_records`, `delete_records`, `merge_records` and `undo_change` wait for a user to confirm the card. For unattended runs that must make changes immediately, set `GRAMPS_CONFIRMATION=off`.
 
 Version 2.0.0 changes several MCP tool names and arguments. Review the [1.x migration guide](https://github.com/Scormave/gramps-web-mcp/blob/v2.0.0/GrampsWeb.Mcp/docs/MIGRATING_TO_2.md) before upgrading clients.
 
@@ -67,12 +73,12 @@ Official guides:
 
 ## Pre-submission checklist
 
-- [ ] GitHub repository is public
-- [ ] `ca_profile.xml` has a non-empty `<Profile>` section
-- [ ] `TemplateURL` in each template points at the raw GitHub URL for that XML file on `main`
-- [ ] `ghcr.io/scormave/gramps-web-mcp:2.12.1` is public and pullable
-- [ ] Clean install tested on Unraid with valid Gramps Web credentials
-- [ ] Validate and Scan pass in the submission portal
+- [x] GitHub repository is public
+- [x] `ca_profile.xml` has a non-empty `<Profile>` section
+- [x] `TemplateURL` in each template points at the raw GitHub URL for that XML file on `main`
+- [x] `ghcr.io/scormave/gramps-web-mcp:3.0.0` is public and pullable
+- [x] Clean install tested on Unraid with valid Gramps Web credentials
+- [x] Validate and Scan pass in the submission portal
 
 ## Support
 
