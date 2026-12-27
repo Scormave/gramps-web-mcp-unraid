@@ -6,48 +6,100 @@ Unraid [Community Applications](https://forums.unraid.net/topic/38582-plug-in-co
 
 | Template | Image | Description |
 |----------|-------|-------------|
-| [gramps-web-mcp](templates/gramps-web-mcp.xml) | `ghcr.io/scormave/gramps-web-mcp:3.0.0` | MCP server for Gramps Web over HTTP |
+| [gramps-web-mcp](templates/gramps-web-mcp.xml) | `ghcr.io/scormave/gramps-web-mcp:3.1.0` | MCP server for Gramps Web over HTTP |
 
 ## Prerequisites
 
 - [Gramps Web](https://www.grampsweb.org/) 26.10.0 or newer (API 3.23+) with API credentials
 - The `ghcr.io/scormave/gramps-web-mcp` package must be **public** on GitHub Container Registry so Unraid can pull it without authentication
 
-## Upgrading to 3.0
+## Upgrade notes
 
-Version 3.0.0 requires Gramps Web 26.10.0 or newer. Older versions make the health check unhealthy and all tool calls fail. Review the [2.x to 3.0 migration guide](https://github.com/Scormave/gramps-web-mcp/blob/v3.0.0/GrampsWeb.Mcp/docs/MIGRATING_TO_3.md), then reconnect MCP clients so they refresh the tool list. Update saved prompts, scripts and per-tool permissions for renamed tools and arguments: `get_records`, `list_records`, `delete_records`, `merge_records`, `get_media_image` and `upload_media` replace their 2.x counterparts, and `create_records` replaces the individual create tools. `list_records` uses GOQL `query` instead of `gql`.
+Newest first. Read the notes for every version after the one you run now.
 
-The default `linkMode` for `update_*` is now `add`. Saved calls that replace or clear links must pass `linkMode: "replace"`. In clients that show MCP Apps change cards, `create_records`, `delete_records`, `merge_records` and `undo_change` wait for a user to confirm the card. For unattended runs that must make changes immediately, set `GRAMPS_CONFIRMATION=off`.
+### 3.1.0
 
-Version 2.0.0 changes several MCP tool names and arguments. Review the [1.x migration guide](https://github.com/Scormave/gramps-web-mcp/blob/v2.0.0/GrampsWeb.Mcp/docs/MIGRATING_TO_2.md) before upgrading clients.
+Adds two optional advanced settings:
 
-Version 2.3.0 removes `quick_add_person` and `add_event_to_person`. MCP clients using those tools must switch to the `create_event`, `update_person`, and `create_person` workflow described in the [2.3.0 release notes](https://github.com/Scormave/gramps-web-mcp/releases/tag/v2.3.0).
+- **Card Language** (`GRAMPS_CARD_LANGUAGE`) sets the language of the change cards; `auto` follows the app that shows them.
+- **Tag for New Records** (`GRAMPS_CREATED_TAG`) names a tag, such as `MCP`, that the server puts on every record it creates, so you can find and check them in Gramps. Blank adds no tag.
 
-Version 2.3.1 removes the unsupported `text` argument from `create_citation` and `update_citation`. Store transcripts in a Transcript note and link it to the citation through `noteHandles`.
+If your existing container does not show these fields, add the variables yourself.
 
-Version 2.5.0 replaces `sortEvents` with `sort: "Events"` on `update_person` and `update_family`. To upload media from a host folder, set the advanced Media Upload Folder to a directory containing the files, Media Upload Directories to `/uploads`, and Enable Media Resources to `true`. Leave the upload folder, directories, and hosts blank to keep uploads disabled. The folder is mounted read-only; Media Upload Max Bytes defaults to 50 MiB.
+### 3.0.0
 
-Version 2.5.2 rejects HTTP/SSE requests carrying an unlisted browser `Origin`. For a trusted browser-based MCP client, set the advanced MCP Allowed Origins field to its origin (for example, `https://app.example.com`); separate multiple origins with commas. Clients that do not send `Origin` need no change.
+Renames tools and arguments, and changes how updates and confirmations work:
 
-Version 2.6.0 uses a smaller container image without a shell or curl. The image has its own health check; if you configured an external curl-based health check, replace it with `dotnet /app/GrampsWeb.Mcp.dll --health-check`.
+- **Gramps Web 26.10.0 or newer** is required. With an older version the health check is unhealthy and all tool calls fail.
+- **Migration:** review the [2.x to 3.0 migration guide](https://github.com/Scormave/gramps-web-mcp/blob/v3.0.0/GrampsWeb.Mcp/docs/MIGRATING_TO_3.md), then reconnect MCP clients so they refresh the tool list. Update saved prompts, scripts and per-tool permissions.
+- **Tools:** `get_records`, `list_records`, `delete_records`, `merge_records`, `get_media_image` and `upload_media` replace their 2.x counterparts, and `create_records` replaces the individual create tools. `list_records` uses GOQL `query` instead of `gql`.
+- **Links:** the default `linkMode` for `update_*` is now `add`. Saved calls that replace or clear links must pass `linkMode: "replace"`.
+- **Change cards:** in clients that show MCP Apps change cards, `create_records`, `delete_records`, `merge_records` and `undo_change` wait for a user to confirm the card. For unattended runs that must make changes immediately, set `GRAMPS_CONFIRMATION=off`.
 
-Version 2.7.0 adds `undo_change` and optional confirmation dialogs for `delete_object` and `undo_change`; since 2.9.0, dialogs also cover `merge_objects`. The template defaults to `GRAMPS_CONFIRMATION=when-supported`. To enable dialogs over Streamable HTTP, set the advanced MCP Stateless field to `false` and use a client that supports MCP elicitation. Setting Confirmation to `required` refuses these operations when a dialog is unavailable. With the default stateless HTTP mode, `when-supported` proceeds using the client's permission prompt and confirmation in chat; `required` refuses the operation.
+<details>
+<summary><b>Notes for 2.0.0 to 2.12.1</b></summary>
 
-Version 2.8.1 defaults new families to an Unknown relationship type unless `relationshipType` is supplied. MCP clients creating a family with a documented marriage should pass `relationshipType: "Married"` explicitly.
+### 2.12.1
 
-Version 2.11.0 adds experimental uploads of files attached in chat. Set Media Upload Hosts to the trusted file host names served by your client, separated by commas, and enable Media Resources. Enter host names only, without `https://`, a port or a path. The default blank value keeps chat attachment uploads disabled. The new Require User Interaction setting controls client permission metadata for delete, merge and undo tools; it does not disable the server's confirmation dialogs.
+Fixes HTTP 412 errors when updating large records through a proxy or CDN that requests compressed responses from Gramps Web API 3.26.
 
-Version 2.11.4 confirms chat attachment uploads in ChatGPT on the web. For ChatGPT, set Media Upload Hosts to `oaiusercontent.com,oaisdmntpr*.blob.core.windows.net`. A host entry may contain one `*` in its first label to match characters within that label; it cannot match a dot. Keep Media Resources enabled.
+### 2.12.0
 
-Version 2.11.5 verifies `GRAMPS_TREE_ID` against Gramps Web before writes. Use the `database.id` shown under **Settings → System Information**; a mismatch makes the health check unhealthy. Invalid Read Only Mode values now stop startup instead of enabling writes. Concurrent record edits now report conflicts rather than overwriting newer changes.
+Adds citations and notes to person and family event links through `eventRefs`, including in `create_records`. These describe a particular person's or family's participation in an event, while citations on the event itself apply to everyone sharing it. In `replace` mode, pass an empty list to remove the corresponding link citations or notes.
 
-Version 2.11.6 fixes confirmation behavior for clients that advertise elicitation over stateless HTTP and enables stateful HTTP sessions with `MCP_API_KEY`. It also updates ImageSharp to 4.1.4 to address security issues in media thumbnail decoding.
+### 2.11.6
 
-Version 2.12.0 adds citations and notes to person and family event links through `eventRefs`, including in `create_records`. These describe a particular person's or family's participation in an event, while citations on the event itself apply to everyone sharing it. In `replace` mode, pass an empty list to remove the corresponding link citations or notes.
+Fixes confirmation behavior for clients that advertise elicitation over stateless HTTP and enables stateful HTTP sessions with `MCP_API_KEY`. It also updates ImageSharp to 4.1.4 to address security issues in media thumbnail decoding.
 
-Version 2.12.1 fixes HTTP 412 errors when updating large records through a proxy or CDN that requests compressed responses from Gramps Web API 3.26.
+### 2.11.5
 
-When upgrading from an older Unraid template, remove any saved `GRAMPS_MEDIA_ALLOWED_MIME_TYPES` variable. Version 2.1.0 ignores it and logs a startup warning while it is set.
+Verifies `GRAMPS_TREE_ID` against Gramps Web before writes. Use the `database.id` shown under **Settings → System Information**; a mismatch makes the health check unhealthy. Invalid Read Only Mode values now stop startup instead of enabling writes. Concurrent record edits now report conflicts rather than overwriting newer changes.
+
+### 2.11.4
+
+Confirms chat attachment uploads in ChatGPT on the web. For ChatGPT, set Media Upload Hosts to `oaiusercontent.com,oaisdmntpr*.blob.core.windows.net`. A host entry may contain one `*` in its first label to match characters within that label; it cannot match a dot. Keep Media Resources enabled.
+
+### 2.11.0
+
+Adds experimental uploads of files attached in chat. Set Media Upload Hosts to the trusted file host names served by your client, separated by commas, and enable Media Resources. Enter host names only, without `https://`, a port or a path. The default blank value keeps chat attachment uploads disabled. The new Require User Interaction setting controls client permission metadata for delete, merge and undo tools; it does not disable the server's confirmation dialogs.
+
+### 2.8.1
+
+Defaults new families to an Unknown relationship type unless `relationshipType` is supplied. MCP clients creating a family with a documented marriage should pass `relationshipType: "Married"` explicitly.
+
+### 2.7.0
+
+Adds `undo_change` and optional confirmation dialogs for `delete_object` and `undo_change`; since 2.9.0, dialogs also cover `merge_objects`. The template defaults to `GRAMPS_CONFIRMATION=when-supported`. To enable dialogs over Streamable HTTP, set the advanced MCP Stateless field to `false` and use a client that supports MCP elicitation. Setting Confirmation to `required` refuses these operations when a dialog is unavailable. With the default stateless HTTP mode, `when-supported` proceeds using the client's permission prompt and confirmation in chat; `required` refuses the operation.
+
+### 2.6.0
+
+Uses a smaller container image without a shell or curl. The image has its own health check; if you configured an external curl-based health check, replace it with `dotnet /app/GrampsWeb.Mcp.dll --health-check`.
+
+### 2.5.2
+
+Rejects HTTP/SSE requests carrying an unlisted browser `Origin`. For a trusted browser-based MCP client, set the advanced MCP Allowed Origins field to its origin (for example, `https://app.example.com`); separate multiple origins with commas. Clients that do not send `Origin` need no change.
+
+### 2.5.0
+
+Replaces `sortEvents` with `sort: "Events"` on `update_person` and `update_family`. To upload media from a host folder, set the advanced Media Upload Folder to a directory containing the files, Media Upload Directories to `/uploads`, and Enable Media Resources to `true`. Leave the upload folder, directories, and hosts blank to keep uploads disabled. The folder is mounted read-only; Media Upload Max Bytes defaults to 50 MiB.
+
+### 2.3.1
+
+Removes the unsupported `text` argument from `create_citation` and `update_citation`. Store transcripts in a Transcript note and link it to the citation through `noteHandles`.
+
+### 2.3.0
+
+Removes `quick_add_person` and `add_event_to_person`. MCP clients using those tools must switch to the `create_event`, `update_person`, and `create_person` workflow described in the [2.3.0 release notes](https://github.com/Scormave/gramps-web-mcp/releases/tag/v2.3.0).
+
+### 2.1.0
+
+Ignores `GRAMPS_MEDIA_ALLOWED_MIME_TYPES` and logs a startup warning while it is set. When upgrading from an older Unraid template, remove the saved variable.
+
+### 2.0.0
+
+Changes several MCP tool names and arguments. Review the [1.x migration guide](https://github.com/Scormave/gramps-web-mcp/blob/v2.0.0/GrampsWeb.Mcp/docs/MIGRATING_TO_2.md) before upgrading clients.
+
+</details>
 
 ## Manual test on Unraid
 
@@ -76,7 +128,7 @@ Official guides:
 - [x] GitHub repository is public
 - [x] `ca_profile.xml` has a non-empty `<Profile>` section
 - [x] `TemplateURL` in each template points at the raw GitHub URL for that XML file on `main`
-- [x] `ghcr.io/scormave/gramps-web-mcp:3.0.0` is public and pullable
+- [x] `ghcr.io/scormave/gramps-web-mcp:3.1.0` is public and pullable
 - [x] Clean install tested on Unraid with valid Gramps Web credentials
 - [x] Validate and Scan pass in the submission portal
 

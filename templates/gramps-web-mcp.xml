@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>gramps-web-mcp</Name>
-  <Repository>ghcr.io/scormave/gramps-web-mcp:3.0.0</Repository>
+  <Repository>ghcr.io/scormave/gramps-web-mcp:3.1.0</Repository>
   <Registry>https://ghcr.io</Registry>
   <Network>bridge</Network>
   <MyIP/>
@@ -29,6 +29,12 @@
   <ReadMe>https://github.com/Scormave/gramps-web-mcp/blob/main/README.md</ReadMe>
   <Requires>Internet access to pull the container image and reach your Gramps Web API URL.</Requires>
   <Changes>
+    ### 2026-12-27 (3.1.0)
+    - Pin container image to 3.1.0
+    - Show in the reply of every update_* tool what it changed, each field before and after; shorten list changes in the record history of get_recent_changes.
+    - Show change cards in English, German, Spanish, French, Brazilian Portuguese or Russian; add the Card Language setting (GRAMPS_CARD_LANGUAGE).
+    - Add the Tag for New Records setting (GRAMPS_CREATED_TAG) to put a tag on every record created through the server; blank by default.
+
     ### 2026-12-22 (3.0.0)
     - Pin container image to 3.0.0; require Gramps Web 26.10.0 or newer (API 3.23+). Older servers fail the health check and tool calls.
     - Rename and consolidate record tools: use get_records, list_records, delete_records, merge_records, get_media_image and upload_media; create_records replaces individual create tools. Consult the 2.x-to-3.0 migration guide for arguments and saved calls.
@@ -244,6 +250,8 @@
   <Config Name="Read Only Mode" Target="GRAMPS_READ_ONLY" Default="false" Mode="" Description="Set to true to publish only read tools and block direct create, update, and delete calls. Use true or false; invalid values stop the server at startup." Type="Variable" Display="always" Required="false" Mask="false">false</Config>
   <Config Name="Confirmation" Target="GRAMPS_CONFIRMATION" Default="when-supported" Mode="" Description="For create_records, delete_records, merge_records and undo_change: when-supported shows change cards in compatible clients or asks via elicitation; required refuses deletes, merges and undos without either; off skips cards and dialogs for unattended runs. HTTP elicitation needs MCP Stateless=false." Type="Variable" Display="advanced" Required="false" Mask="false">when-supported</Config>
   <Config Name="Require User Interaction" Target="GRAMPS_REQUIRE_USER_INTERACTION" Default="true" Mode="" Description="Set false to omit anthropic/requiresUserInteraction metadata from delete_records, merge_records and undo_change; client permission settings then decide. Clients showing change cards confirm there instead." Type="Variable" Display="advanced" Required="false" Mask="false">true</Config>
+  <Config Name="Card Language" Target="GRAMPS_CARD_LANGUAGE" Default="auto" Mode="" Description="Language of the change cards: auto (the language of the app that shows the card), en, de, es, fr, pt-BR or ru. Any other value stops the server at startup." Type="Variable" Display="advanced" Required="false" Mask="false">auto</Config>
+  <Config Name="Tag for New Records" Target="GRAMPS_CREATED_TAG" Default="" Mode="" Description="Name of a tag to put on every record created through the server, such as MCP, so you can find and check them in Gramps. Created in the tree when it is missing. Blank adds no tag." Type="Variable" Display="advanced" Required="false" Mask="false"/>
   <Config Name="MCP API Key" Target="MCP_API_KEY" Default="" Mode="" Description="Optional HTTP/SSE API key (Bearer or X-Api-Key), at least 16 characters. Comma-separated keys allow rotation. Recommended when the MCP port is reachable from other machines." Type="Variable" Display="advanced" Required="false" Mask="true"/>
   <Config Name="MCP Allowed Origins" Target="MCP_ALLOWED_ORIGINS" Default="" Mode="" Description="Comma-separated trusted browser origins for HTTP/SSE, such as https://app.example.com (no path). Blank rejects requests with an Origin header; non-browser clients need no setting." Type="Variable" Display="advanced" Required="false" Mask="false"/>
   <Config Name="MCP Stateless" Target="MCP_STATELESS" Default="true" Mode="" Description="Streamable HTTP defaults to stateless. Set false to allow confirmation dialogs in clients that support MCP elicitation; sessions then stay open." Type="Variable" Display="advanced" Required="false" Mask="false">true</Config>
