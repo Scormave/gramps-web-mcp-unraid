@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>gramps-web-mcp</Name>
-  <Repository>ghcr.io/scormave/gramps-web-mcp:3.1.0</Repository>
+  <Repository>ghcr.io/scormave/gramps-web-mcp:3.1.1</Repository>
   <Registry>https://ghcr.io</Registry>
   <Network>bridge</Network>
   <MyIP/>
@@ -29,6 +29,10 @@
   <ReadMe>https://github.com/Scormave/gramps-web-mcp/blob/main/README.md</ReadMe>
   <Requires>Internet access to pull the container image and reach your Gramps Web API URL.</Requires>
   <Changes>
+    ### 2026-12-27 (3.1.1)
+    - Pin container image to 3.1.1
+    - Fix the create_records change card, which stayed empty in the Claude desktop app with 3.1.0, so new records could not be saved from it.
+
     ### 2026-12-27 (3.1.0)
     - Pin container image to 3.1.0
     - Show in the reply of every update_* tool what it changed, each field before and after; shorten list changes in the record history of get_recent_changes.

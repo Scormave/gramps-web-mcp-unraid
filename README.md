@@ -6,7 +6,7 @@ Unraid [Community Applications](https://forums.unraid.net/topic/38582-plug-in-co
 
 | Template | Image | Description |
 |----------|-------|-------------|
-| [gramps-web-mcp](templates/gramps-web-mcp.xml) | `ghcr.io/scormave/gramps-web-mcp:3.1.0` | MCP server for Gramps Web over HTTP |
+| [gramps-web-mcp](templates/gramps-web-mcp.xml) | `ghcr.io/scormave/gramps-web-mcp:3.1.1` | MCP server for Gramps Web over HTTP |
 
 ## Prerequisites
 
@@ -16,6 +16,10 @@ Unraid [Community Applications](https://forums.unraid.net/topic/38582-plug-in-co
 ## Upgrade notes
 
 Newest first. Read the notes for every version after the one you run now.
+
+### 3.1.1
+
+Fixes the `create_records` change card, which stayed empty in the Claude desktop app with 3.1.0. After the update, ask for the records again: a card shown by 3.1.0 can no longer be saved.
 
 ### 3.1.0
 
@@ -128,7 +132,7 @@ Official guides:
 - [x] GitHub repository is public
 - [x] `ca_profile.xml` has a non-empty `<Profile>` section
 - [x] `TemplateURL` in each template points at the raw GitHub URL for that XML file on `main`
-- [x] `ghcr.io/scormave/gramps-web-mcp:3.1.0` is public and pullable
+- [x] `ghcr.io/scormave/gramps-web-mcp:3.1.1` is public and pullable
 - [x] Clean install tested on Unraid with valid Gramps Web credentials
 - [x] Validate and Scan pass in the submission portal
 
